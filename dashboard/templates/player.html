@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a2d26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aksarium">
+<link rel="manifest" href="/player/manifest.json">
+<link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+<link rel="icon" href="/static/icons/icon-192.png">
+<title>Aksarium · Giocatore</title>
+<link rel="stylesheet" href="/static/player.css">
+</head>
+<body>
+
+<!-- ============ join ============ -->
+<section id="join" class="screen" hidden>
+    <div class="join-card">
+        <img src="/static/icons/icon-192.png" alt="" class="join-logo" width="72" height="72">
+        <h1 data-i18n="pl.welcome">Al tavolo</h1>
+        <label class="field">
+            <span data-i18n="pl.your_name">Il tuo nome</span>
+            <input id="join-name" autocomplete="nickname" maxlength="30">
+        </label>
+        <p class="hint" data-i18n="pl.pick">Scegli il tuo personaggio</p>
+        <div id="join-list" class="join-list"></div>
+        <div id="join-empty" class="join-empty" hidden role="status"></div>
+        <div class="join-foot">
+            <select id="join-lang" aria-label="Lingua"></select>
+            <button class="btn ghost" id="join-refresh" data-i18n="pl.refresh">Aggiorna</button>
+        </div>
+    </div>
+</section>
+
+<!-- ============ game ============ -->
+<section id="app" class="screen" hidden>
+    <header class="topbar">
+        <button class="me-chip" id="me-chip" aria-haspopup="dialog">
+            <span class="me-dot" id="me-dot"></span>
+            <span class="me-name" id="me-name">—</span>
+        </button>
+        <div class="vitals">
+            <div class="hpbar" id="hpbar"><div class="hpfill" id="hpfill"></div><div class="hptemp" id="hptemp"></div>
+                <span class="hptext" id="hptext">—</span></div>
+            <span class="ac-badge" id="ac-badge" title="CA">—</span>
+        </div>
+        <span class="conn" id="conn" aria-live="polite"></span>
+    </header>
+
+    <div class="turnbar" id="turnbar">
+        <span id="turn-text">—</span>
+        <span class="turn-move" id="turn-move"></span>
+    </div>
+
+    <main class="panes">
+        <div class="pane map-pane" data-pane="map">
+            <canvas id="map"></canvas>
+            <div class="map-tools">
+                <button class="fab" id="btn-center" data-i18n-aria="pl.center" aria-label="Centra">◎</button>
+                <button class="fab" id="btn-fit" data-i18n-aria="pl.fit" aria-label="Tutta la mappa">▭</button>
+            </div>
+            <div class="map-sheet" id="map-sheet" hidden></div>
+            <div class="token-pop" id="token-pop" hidden></div>
+        </div>
+        <div class="pane scroll" data-pane="actions" hidden><div id="actions"></div></div>
+        <div class="pane scroll" data-pane="dice" hidden><div id="dice"></div></div>
+        <div class="pane scroll" data-pane="sheet" hidden><div id="sheet"></div></div>
+        <div class="pane scroll" data-pane="log" hidden><ol id="log" class="log"></ol></div>
+    </main>
+
+    <nav class="tabbar" role="tablist">
+        <button role="tab" data-tab="map" aria-selected="true"><i>⌖</i><span data-i18n="pl.tab.map">Mappa</span></button>
+        <button role="tab" data-tab="actions" aria-selected="false"><i>⚔</i><span data-i18n="pl.tab.actions">Azioni</span></button>
+        <button role="tab" data-tab="dice" aria-selected="false"><i>⚅</i><span data-i18n="pl.tab.dice">Dadi</span></button>
+        <button role="tab" data-tab="sheet" aria-selected="false"><i>☰</i><span data-i18n="pl.tab.sheet">Scheda</span></button>
+        <button role="tab" data-tab="log" aria-selected="false"><i>✎</i><span data-i18n="pl.tab.log">Registro</span><b class="dot" id="log-dot" hidden></b></button>
+    </nav>
+</section>
+
+<!-- ============ dialogs ============ -->
+<div class="modal" id="modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+    </div>
+</div>
+<div class="banner" id="banner" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/i18n_game.js"></script>
+<script src="/static/i18n_player.js"></script>
+<script src="/static/rules_geo.js"></script>
+<script src="/static/player.js"></script>
+</body>
+</html>

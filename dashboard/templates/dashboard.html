@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a2d26">
+    <link rel="manifest" href="/manifest.json">
+    <title>Aksarium DM Table</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-select" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l12 11h-6.2l3.6 7.3-2.7 1.3-3.6-7.4L6 19.5z"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20l1.2-4.6L16.5 4.1a2 2 0 012.8 0l.6.6a2 2 0 010 2.8L8.6 18.8z"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 20H9l-5-5 10-10 7 7-7 7M7.5 11.5l6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path fill="currentColor" d="M12 6l7 9H5z"/></symbol>
+    <symbol id="i-ccw" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 12a7 7 0 107-7H8m0 0l3-3M8 5l3 3"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M19.4 13.5l1.6 1.2-1.8 3.1-1.9-.7a7.6 7.6 0 01-1.7 1l-.3 2h-3.6l-.3-2a7.6 7.6 0 01-1.7-1l-1.9.7-1.8-3.1 1.6-1.2a7.7 7.7 0 010-2l-1.6-1.2 1.8-3.1 1.9.7a7.6 7.6 0 011.7-1l.3-2h3.6l.3 2a7.6 7.6 0 011.7 1l1.9-.7 1.8 3.1-1.6 1.2a7.7 7.7 0 010 2z"/></symbol>
+</svg>
+
+<header class="topbar">
+    <button class="btn ghost drawer-btn" data-drawer="left"><svg class="icon"><use href="#i-menu"/></svg><span data-i18n="top.token">Token</span></button>
+    <h1 class="brand"><img class="brand-mark" src="/static/icons/icon-64.png" alt="">Aksarium<small id="table-size" data-i18n="brand.sub">DM Table</small></h1>
+    <div class="devices" id="device-chips"></div>
+    <div class="magnet-line" id="magnet-line" role="status" aria-live="polite" data-tip="tip.magnet_line">
+        <span class="pip"></span><span class="label" data-i18n="top.magnet">Magnet</span><span class="truncate" id="magnet-line-text">offline</span>
+    </div>
+    <div class="settings-wrap">
+        <button class="btn ghost icon-only" id="settings-btn" aria-haspopup="true" aria-expanded="false" data-i18n-aria="top.settings" data-tip="tip.settings"><svg class="icon"><use href="#i-gear"/></svg></button>
+        <div class="popover" id="settings" hidden>
+            <h2 class="section-title" data-i18n="set.title">Settings</h2>
+            <label class="field"><span data-i18n="set.language">Language</span>
+                <select id="lang-select"><option value="en">English</option><option value="it">Italiano</option><option value="ru">Русский</option></select>
+            </label>
+            <div class="field"><span data-i18n="set.units">Distances</span>
+                <div class="seg" role="group" id="units-seg" data-tip="tip.units">
+                    <button data-units="ft" aria-pressed="true" data-i18n="set.feet">Feet</button>
+                    <button data-units="m" aria-pressed="false" data-i18n="set.meters">Meters</button>
+                </div>
+                <span class="small muted" data-i18n="set.units_hint">1 square = 5 ft = 1.5 m</span>
+            </div>
+            <label class="row small"><input type="checkbox" id="tips-toggle" checked> <span data-i18n="set.tips">Explain controls when I hover over them</span></label>
+        </div>
+    </div>
+    <button class="btn ghost" id="qr-btn" data-tip="qr.hint"><span aria-hidden="true">📱</span> <span data-i18n="qr.btn">Players</span></button>
+    <button class="stop-btn" id="stop-btn" data-tip="tip.stop" data-i18n="top.stop">Stop</button>
+    <button class="btn ghost drawer-btn" data-drawer="right" data-i18n="top.party">Party</button>
+</header>
+
+<div class="layout">
+
+    <!-- LEFT: the selected token and how it moves -->
+    <aside class="rail left" id="rail-left">
+        <section class="section token-card" id="token-card"></section>
+
+        <section class="section">
+            <h2 class="section-title" data-i18n="move.title">Move</h2>
+            <div class="seg mode" role="group">
+                <button data-mode="magnet" aria-pressed="true" data-i18n="move.magnet" data-tip="tip.mode_magnet">Magnet</button>
+                <button data-mode="virtual" aria-pressed="false" data-i18n="move.virtual" data-tip="tip.mode_virtual">Map only</button>
+            </div>
+            <p class="hint" id="mode-hint"></p>
+
+            <div class="move-grid">
+                <div class="pad" role="group">
+                    <span></span>
+                    <button class="btn" data-nudge="up" aria-label="↑" data-tip="tip.nudge"><svg class="icon"><use href="#i-up"/></svg></button>
+                    <span></span>
+                    <button class="btn" data-nudge="left" aria-label="←" data-tip="tip.nudge"><svg class="icon" style="transform:rotate(-90deg)"><use href="#i-up"/></svg></button>
+                    <button class="btn step" id="step-btn" data-tip="tip.step" data-i18n="move.step_full">½ sq</button>
+                    <button class="btn" data-nudge="right" aria-label="→" data-tip="tip.nudge"><svg class="icon" style="transform:rotate(90deg)"><use href="#i-up"/></svg></button>
+                    <span></span>
+                    <button class="btn" data-nudge="down" aria-label="↓" data-tip="tip.nudge"><svg class="icon" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button>
+                    <span></span>
+                </div>
+                <div class="rot">
+                    <div class="row">
+                        <button class="btn" data-rotate="left" aria-label="⟲" data-tip="tip.turn_left"><svg class="icon"><use href="#i-ccw"/></svg></button>
+                        <button class="btn" data-rotate="right" aria-label="⟳" data-tip="tip.turn_right"><svg class="icon" style="transform:scaleX(-1)"><use href="#i-ccw"/></svg></button>
+                    </div>
+                    <select class="input" id="rot-degrees" data-tip="tip.turn_by">
+                        <option value="15">15°</option>
+                        <option value="45" selected>45°</option>
+                        <option value="90">90°</option>
+                        <option value="180">180°</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px">
+                <select class="input grow" id="face-target" data-tip="tip.face"><option value="" data-i18n="move.face_ph">Face toward…</option></select>
+                <button class="btn" id="face-btn" data-i18n="move.face" data-tip="tip.face">Face</button>
+            </div>
+            <p class="hint" data-i18n="move.help"></p>
+        </section>
+
+        <section class="section" id="magnet-section">
+            <h2 class="section-title" data-i18n="mag.title">Magnet under the table</h2>
+            <div id="magnet-body"></div>
+        </section>
+
+        <details class="log">
+            <summary data-i18n="log.activity">Activity</summary>
+            <div class="log-list" id="status-log"></div>
+        </details>
+    </aside>
+
+    <!-- CENTER: the table -->
+    <main class="stage" id="stage">
+        <div class="board-wrap" id="board-wrap">
+            <div class="board" id="board">
+                <div class="ruler ruler-x" id="ruler-x"></div>
+                <div class="ruler ruler-y" id="ruler-y"></div>
+                <div class="table-area" id="table-area">
+                    <canvas id="map-canvas"></canvas>
+                    <canvas id="draw-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="readout" id="readout" hidden></div>
+        <div class="banner" id="banner" hidden></div>
+        <div class="attack" id="attack" hidden></div>
+
+        <div class="dock" id="draw-dock" role="toolbar">
+            <div class="dock-group">
+                <button class="btn tool" data-tool="select" aria-pressed="true" data-tip="tip.tool_select"><svg class="icon"><use href="#i-select"/></svg></button>
+                <button class="btn tool" data-tool="draw" aria-pressed="false" data-tip="tip.tool_draw"><svg class="icon"><use href="#i-pen"/></svg></button>
+                <button class="btn tool" data-tool="erase" aria-pressed="false" data-tip="tip.tool_erase"><svg class="icon"><use href="#i-erase"/></svg></button>
+            </div>
+            <div class="dock-group swatches" id="swatches" data-tip="tip.swatch"></div>
+            <div class="dock-group">
+                <select id="brush" data-tip="tip.brush">
+                    <option value="2" data-i18n="dock.fine">Fine</option><option value="4" selected data-i18n="dock.medium">Medium</option>
+                    <option value="8" data-i18n="dock.bold">Bold</option><option value="14" data-i18n="dock.heavy">Heavy</option>
+                    <option value="22" data-i18n="dock.marker">Marker</option>
+                </select>
+                <select id="pattern" data-tip="tip.pattern">
+                    <option value="solid" data-i18n="dock.solid">Solid</option><option value="dashed" data-i18n="dock.dashed">Dashed</option>
+                    <option value="dotted" data-i18n="dock.dotted">Dotted</option><option value="crosshatch" data-i18n="dock.hatched">Hatched</option>
+                </select>
+            </div>
+            <div class="dock-group" data-tip="tip.fade">
+                <label><input type="checkbox" id="fade-toggle"> <span data-i18n="dock.fade">Fade after</span></label>
+                <input type="range" id="fade-slider" min="2" max="30" value="7">
+                <span class="small muted num" id="fade-val">7 s</span>
+            </div>
+            <div class="dock-group">
+                <button class="btn sm" id="fade-hold-btn" aria-pressed="false" data-tip="tip.fade_hold">Pause fade</button>
+                <button class="btn sm" id="undo-btn" data-i18n="dock.undo" data-tip="tip.undo">Undo</button>
+                <button class="btn sm danger" id="clear-btn" data-i18n="dock.clear" data-tip="tip.clear">Clear lines</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- RIGHT: camera, party, effects, objects, map -->
+    <aside class="rail right" id="rail-right">
+        <details class="camera" id="camera" open>
+            <summary><span class="pip" id="camera-pip"></span><span data-i18n="cam.title">Camera</span><span class="aside" id="camera-aside"></span></summary>
+            <div class="camera-view" id="camera-view">
+                <span class="muted" id="camera-empty" data-i18n="cam.empty"></span>
+                <img id="camera-img" alt="" hidden>
+            </div>
+            <div class="markers" id="camera-markers"></div>
+        </details>
+
+        <div class="tabs" role="tablist">
+            <button role="tab" data-tab="party" aria-selected="true" data-i18n="tab.party">Party</button>
+            <button role="tab" data-tab="effects" aria-selected="false" data-i18n="tab.effects">Effects</button>
+            <button role="tab" data-tab="objects" aria-selected="false" data-i18n="tab.objects">Objects</button>
+            <button role="tab" data-tab="map" aria-selected="false" data-i18n="tab.map">Map</button>
+            <button role="tab" data-tab="combat" aria-selected="false" data-i18n="tab.combat">Combat</button>
+            <button role="tab" data-tab="book" aria-selected="false" data-i18n="tab.book">Book</button>
+        </div>
+
+        <div class="tab-body" data-panel="combat" hidden><div id="cmb" class="cmb"></div></div>
+        <div class="tab-body" data-panel="book" hidden><div id="bk" class="bk"></div></div>
+
+        <div class="tab-body" data-panel="party">
+            <div class="subhead"><h3 data-i18n="party.at_table">At the table</h3><button class="btn sm primary" id="add-char-btn" data-i18n="party.add" data-tip="tip.add_char">Add character</button></div>
+            <ul class="roster" id="roster"></ul>
+            <div class="subhead"><h3 data-i18n="pre.title">Presets</h3><span class="small muted" data-i18n="pre.drag_hint">Drag onto the map</span></div>
+            <div class="actions" style="padding:0 14px 10px">
+                <button class="btn sm primary" id="new-preset-btn" data-i18n="pre.new" data-tip="tip.new_preset">New preset</button>
+                <button class="btn sm" id="starter-btn" data-i18n="pre.starter" data-tip="tip.starter">Add starter monsters</button>
+            </div>
+            <ul class="presets" id="presets"></ul>
+        </div>
+
+        <div class="tab-body" data-panel="effects" hidden>
+            <div class="section">
+                <h2 class="section-title"><span data-i18n="area.title">Area attacks</span> <span class="aside" data-i18n="area.aside"></span></h2>
+                <div class="spells" id="spells"></div>
+                <details class="custom-area" id="custom-area">
+                    <summary data-i18n="area.custom">Custom area</summary>
+                    <div class="grid2" style="margin-top:8px">
+                        <label class="field"><span data-i18n="area.shape">Shape</span>
+                            <select id="ca-shape">
+                                <option value="cone" data-i18n="shape.cone">Cone</option><option value="circle" data-i18n="shape.circle">Circle</option>
+                                <option value="line" data-i18n="shape.line">Line</option><option value="self" data-i18n="shape.self">Around caster</option>
+                            </select>
+                        </label>
+                        <label class="field"><span id="ca-size-label">Size</span><input id="ca-size" type="number" min="1" step="0.5" value="20"></label>
+                        <label class="field" data-tip="tip.dice"><span data-i18n="area.damage">Damage</span><input id="ca-damage" value="6d6"></label>
+                        <label class="field"><span data-i18n="area.save">Save</span>
+                            <select id="ca-save">
+                                <option value="" data-i18n="area.no_save">No save</option>
+                                <option value="STR" data-i18n="ab.STR">STR</option><option value="DEX" selected data-i18n="ab.DEX">DEX</option>
+                                <option value="CON" data-i18n="ab.CON">CON</option><option value="INT" data-i18n="ab.INT">INT</option>
+                                <option value="WIS" data-i18n="ab.WIS">WIS</option><option value="CHA" data-i18n="ab.CHA">CHA</option>
+                            </select>
+                        </label>
+                        <label class="field"><span data-i18n="area.color">Color</span><input type="color" id="ca-color" value="#e0513a"></label>
+                    </div>
+                    <button class="btn primary wide" id="ca-aim" style="margin-top:8px" data-i18n="area.aim" data-tip="tip.custom_aim">Aim custom area</button>
+                </details>
+                <ul class="item-list" id="effect-list"></ul>
+            </div>
+            <div class="section">
+                <h2 class="section-title" data-i18n="aura.title">Lasting aura</h2>
+                <div class="stack">
+                    <div class="seg" role="group" id="aura-kind">
+                        <button data-kind="buff" aria-pressed="true" data-i18n="aura.buff">Buff</button>
+                        <button data-kind="debuff" aria-pressed="false" data-i18n="aura.debuff">Debuff</button>
+                    </div>
+                    <div class="row">
+                        <label class="field grow"><span data-i18n="aura.color">Color</span><input type="color" id="aura-color" value="#ffd75a"></label>
+                        <label class="field grow"><span data-i18n="aura.reach">Reach</span><select id="aura-size"></select></label>
+                    </div>
+                    <button class="btn primary wide" id="aura-add" data-i18n="aura.add" data-tip="tip.aura_add">Add aura to selected token</button>
+                    <ul class="item-list" id="aura-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-body" data-panel="objects" hidden>
+            <div class="section">
+                <h2 class="section-title" data-i18n="obj.scenery">Scenery</h2>
+                <p class="hint" style="margin-top:0" data-i18n="obj.scenery_hint"></p>
+                <div class="scenery-grid" id="scenery-grid" data-tip="tip.scenery"></div>
+            </div>
+            <div class="section">
+                <h2 class="section-title" data-i18n="obj.on_map">On the map</h2>
+                <div class="placed" id="placed-list"></div>
+                <button class="btn sm danger" id="clear-images-btn" style="margin-top:10px" data-i18n="obj.remove_all">Remove all objects</button>
+            </div>
+            <div class="section">
+                <h2 class="section-title" data-i18n="obj.your_images">Your images</h2>
+                <label class="btn wide upload"><span data-i18n="obj.upload">Upload images or GIFs</span><input type="file" accept="image/*" multiple id="media-upload"></label>
+                <p class="hint" data-i18n="obj.upload_hint"></p>
+                <div class="media-grid" id="media-grid"></div>
+            </div>
+        </div>
+
+        <div class="tab-body" data-panel="map" hidden>
+            <div class="section">
+                <h2 class="section-title" data-i18n="mapt.battle">Battle map</h2>
+                <div class="row">
+                    <label class="btn grow upload"><span data-i18n="mapt.upload">Upload map image</span><input type="file" accept="image/*" id="bg-upload"></label>
+                    <button class="btn danger" id="bg-clear" data-i18n="mapt.remove">Remove</button>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title" data-i18n="mapt.players">What players see</h2>
+                <p class="hint" style="margin-top:0" data-i18n="mapt.players_hint"></p>
+                <div class="grid2" style="margin-top:10px">
+                    <label class="field"><span data-i18n="mapt.from_col">From column</span><select id="vr-col-start"></select></label>
+                    <label class="field"><span data-i18n="mapt.from_row">From row</span><select id="vr-row-start"></select></label>
+                    <label class="field"><span data-i18n="mapt.to_col">To column</span><select id="vr-col-end"></select></label>
+                    <label class="field"><span data-i18n="mapt.to_row">To row</span><select id="vr-row-end"></select></label>
+                </div>
+                <div class="row" style="margin-top:10px">
+                    <button class="btn primary grow" id="vr-apply" data-i18n="mapt.apply" data-tip="tip.region_apply">Apply player area</button>
+                    <button class="btn" id="vr-all" data-i18n="mapt.whole">Whole table</button>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title" data-i18n="mapt.devices">Devices</h2>
+                <ul class="item-list" id="device-list"></ul>
+            </div>
+        </div>
+    </aside>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<!-- Character sheet: add, edit, or edit a preset -->
+<dialog class="sheet" id="sheet">
+    <form method="dialog" id="sheet-form">
+        <header>
+            <h2 id="sheet-title">New character</h2>
+            <button class="btn ghost sm" value="cancel" formnovalidate data-i18n="sheet.close">Close</button>
+        </header>
+        <div class="body">
+            <fieldset>
+                <div class="grid3">
+                    <label class="field" style="grid-column:span 2"><span data-i18n="f.name">Name</span><input id="f-name" required data-i18n-ph="f.name_ph"></label>
+                    <label class="field" data-no-preset><span data-i18n="f.marker">Marker #</span><input id="f-marker" type="number" min="0" max="49"></label>
+                    <label class="field"><span data-i18n="f.kind">Kind</span><select id="f-type"><option value="pc" data-i18n="kind.pc">Player</option><option value="enemy" data-i18n="kind.enemy">Enemy</option><option value="npc" data-i18n="kind.npc">NPC</option></select></label>
+                    <label class="field"><span data-i18n="f.size">Size</span><select id="f-size"><option value="0.5" data-i18n="size.small">Small</option><option value="1" selected data-i18n="size.medium">Medium</option><option value="2" data-i18n="size.large">Large</option><option value="3" data-i18n="size.huge">Huge</option><option value="4" data-i18n="size.gargantuan">Gargantuan</option></select></label>
+                    <label class="field"><span data-i18n="f.color">Token color</span><input id="f-color" type="color" value="#dc3232"></label>
+                    <label class="field"><span data-i18n="f.class">Class</span><input id="f-class"></label>
+                    <label class="field"><span data-i18n="f.race">Race</span><input id="f-race"></label>
+                    <label class="field"><span data-i18n="f.level">Level</span><input id="f-level" type="number" min="1" value="1"></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="sheet.combat">Combat</legend>
+                <div class="grid4">
+                    <label class="field"><span data-i18n="f.hp">HP</span><input id="f-hp" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="f.maxhp">Max HP</span><input id="f-maxhp" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="f.temphp">Temp HP</span><input id="f-temphp" type="number" value="0"></label>
+                    <label class="field"><span data-i18n="f.ac">AC</span><input id="f-ac" type="number" value="10"></label>
+                    <label class="field"><span id="f-speed-label">Speed</span><input id="f-speed" type="number" step="0.5" value="30"></label>
+                    <label class="field"><span data-i18n="f.align">Alignment</span><input id="f-align"></label>
+                    <label class="field" data-add-only><span data-i18n="f.col">Column</span><input id="f-col" type="number" min="0" value="0"></label>
+                    <label class="field" data-add-only><span data-i18n="f.row">Row</span><input id="f-row" type="number" min="0" value="0"></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="sheet.abilities">Abilities</legend>
+                <div class="grid6">
+                    <label class="field"><span data-i18n="ab.STR">STR</span><input id="f-str" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="ab.DEX">DEX</span><input id="f-dex" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="ab.CON">CON</span><input id="f-con" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="ab.INT">INT</span><input id="f-int" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="ab.WIS">WIS</span><input id="f-wis" type="number" value="10"></label>
+                    <label class="field"><span data-i18n="ab.CHA">CHA</span><input id="f-cha" type="number" value="10"></label>
+                </div>
+            </fieldset>
+            <fieldset>
+                <label class="field"><span data-i18n="f.conditions">Conditions</span><input id="f-conditions" data-i18n-ph="f.conditions_ph"></label>
+                <label class="field"><span data-i18n="f.notes">Notes</span><textarea id="f-notes" rows="2"></textarea></label>
+            </fieldset>
+            <fieldset id="f-inventory-set">
+                <legend data-i18n="sheet.inventory">Inventory</legend>
+                <ul class="inv-list" id="f-inventory"></ul>
+                <div class="row">
+                    <input class="input grow" id="f-item-name" data-i18n-ph="f.item_ph">
+                    <input class="input" id="f-item-qty" type="number" value="1" min="1" style="width:70px" data-i18n-aria="f.qty">
+                    <button type="button" class="btn sm" id="f-item-add" data-i18n="f.item_add">Add item</button>
+                </div>
+            </fieldset>
+            <fieldset data-no-preset>
+                <legend data-i18n="sheet.save_as_preset">Save as preset</legend>
+                <div class="row">
+                    <input class="input grow" id="f-preset-name" data-i18n-ph="f.preset_ph">
+                    <button type="button" class="btn sm" id="f-preset-save" data-i18n="f.preset_save">Save preset</button>
+                </div>
+            </fieldset>
+        </div>
+        <footer>
+            <button type="button" class="btn danger" id="sheet-delete" hidden data-i18n="sheet.remove">Remove from table</button>
+            <span class="grow"></span>
+            <button class="btn" value="cancel" formnovalidate data-i18n="sheet.cancel">Cancel</button>
+            <button class="btn primary" id="sheet-save" value="save">Add to table</button>
+        </footer>
+    </form>
+</dialog>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<div class="bk-overlay" id="bk-overlay" hidden>
+    <div class="bk-overlay-card" role="dialog" aria-modal="true">
+        <button class="btn ghost bk-close" id="bk-overlay-close" data-i18n="bk.close">Close</button>
+        <div id="bk-overlay-body" class="bk-body"></div>
+    </div>
+</div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/i18n_game.js"></script>
+<script src="/static/i18n_player.js"></script>
+<script src="/static/i18n_dm.js"></script>
+<script src="/static/rules_geo.js"></script>
+<script src="/static/dashboard.js"></script>
+<script src="/static/dm_game.js"></script>
+</body>
+</html>

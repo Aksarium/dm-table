@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Made while the app runs, or uploaded by you
+backgrounds/
+uploads/
+media_library/media_*
+calibration_data.json
+
+# Large downloads, only needed to rebuild the rulebook data
+compendium/sources/*.pdf
+compendium/sources/en/
+compendium/work/
+
+# Private values, editors and system files
+.env
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store

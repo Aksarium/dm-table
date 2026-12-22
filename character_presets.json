@@ -1,0 +1,220 @@
+{
+  "presets": [
+    {
+      "name": "\u0413\u043e\u0431\u043b\u0438\u043d",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0413\u043e\u0431\u043b\u0438\u043d",
+        "char_type": "enemy",
+        "size_cells": 0.5,
+        "hp": 7,
+        "max_hp": 7,
+        "ac": 15,
+        "speed_ft": 30,
+        "strength": 8,
+        "dexterity": 14,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 8,
+        "color": [
+          110,
+          170,
+          90
+        ]
+      }
+    },
+    {
+      "name": "\u041e\u0440\u043a",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u041e\u0440\u043a",
+        "char_type": "enemy",
+        "size_cells": 1,
+        "hp": 15,
+        "max_hp": 15,
+        "ac": 13,
+        "speed_ft": 30,
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 16,
+        "intelligence": 7,
+        "wisdom": 11,
+        "charisma": 10,
+        "color": [
+          120,
+          140,
+          70
+        ]
+      }
+    },
+    {
+      "name": "\u0421\u043a\u0435\u043b\u0435\u0442",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0421\u043a\u0435\u043b\u0435\u0442",
+        "char_type": "enemy",
+        "size_cells": 1,
+        "hp": 13,
+        "max_hp": 13,
+        "ac": 13,
+        "speed_ft": 30,
+        "strength": 10,
+        "dexterity": 14,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 8,
+        "charisma": 5,
+        "color": [
+          220,
+          214,
+          196
+        ]
+      }
+    },
+    {
+      "name": "\u0417\u043e\u043c\u0431\u0438",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0417\u043e\u043c\u0431\u0438",
+        "char_type": "enemy",
+        "size_cells": 1,
+        "hp": 22,
+        "max_hp": 22,
+        "ac": 8,
+        "speed_ft": 20,
+        "strength": 13,
+        "dexterity": 6,
+        "constitution": 16,
+        "intelligence": 3,
+        "wisdom": 6,
+        "charisma": 5,
+        "color": [
+          120,
+          150,
+          110
+        ]
+      }
+    },
+    {
+      "name": "\u0412\u043e\u043b\u043a",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0412\u043e\u043b\u043a",
+        "char_type": "enemy",
+        "size_cells": 1,
+        "hp": 11,
+        "max_hp": 11,
+        "ac": 13,
+        "speed_ft": 40,
+        "strength": 12,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 6,
+        "color": [
+          140,
+          130,
+          120
+        ]
+      }
+    },
+    {
+      "name": "\u0411\u0430\u043d\u0434\u0438\u0442",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0411\u0430\u043d\u0434\u0438\u0442",
+        "char_type": "enemy",
+        "size_cells": 1,
+        "hp": 11,
+        "max_hp": 11,
+        "ac": 12,
+        "speed_ft": 30,
+        "strength": 11,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 10,
+        "color": [
+          150,
+          90,
+          60
+        ]
+      }
+    },
+    {
+      "name": "\u041e\u0433\u0440",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u041e\u0433\u0440",
+        "char_type": "enemy",
+        "size_cells": 2,
+        "hp": 59,
+        "max_hp": 59,
+        "ac": 11,
+        "speed_ft": 40,
+        "strength": 19,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 7,
+        "charisma": 7,
+        "color": [
+          160,
+          120,
+          80
+        ]
+      }
+    },
+    {
+      "name": "\u0421\u043e\u0432\u043e\u043c\u0435\u0434\u0432\u0435\u0434\u044c",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u0421\u043e\u0432\u043e\u043c\u0435\u0434\u0432\u0435\u0434\u044c",
+        "char_type": "enemy",
+        "size_cells": 2,
+        "hp": 59,
+        "max_hp": 59,
+        "ac": 13,
+        "speed_ft": 40,
+        "strength": 20,
+        "dexterity": 12,
+        "constitution": 17,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 7,
+        "color": [
+          130,
+          90,
+          60
+        ]
+      }
+    },
+    {
+      "name": "\u041c\u043e\u043b\u043e\u0434\u043e\u0439 \u043a\u0440\u0430\u0441\u043d\u044b\u0439 \u0434\u0440\u0430\u043a\u043e\u043d",
+      "category": "enemy",
+      "sheet": {
+        "name": "\u041c\u043e\u043b\u043e\u0434\u043e\u0439 \u043a\u0440\u0430\u0441\u043d\u044b\u0439 \u0434\u0440\u0430\u043a\u043e\u043d",
+        "char_type": "enemy",
+        "size_cells": 2,
+        "hp": 178,
+        "max_hp": 178,
+        "ac": 18,
+        "speed_ft": 40,
+        "strength": 23,
+        "dexterity": 10,
+        "constitution": 21,
+        "intelligence": 14,
+        "wisdom": 11,
+        "charisma": 19,
+        "color": [
+          200,
+          40,
+          40
+        ]
+      }
+    }
+  ]
+}
